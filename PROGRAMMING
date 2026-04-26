@@ -1,0 +1,287 @@
+import java.util.*;
+
+public class AllInOne {
+
+    // ===== N QUEENS =====
+    static void printBoard(char[][] b, int n) {
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++)
+                System.out.print(b[i][j] + " ");
+            System.out.println();
+        }
+        System.out.println("-----");
+    }
+
+    static boolean isSafeQueen(char[][] b, int r, int c, int n) {
+        for (int i = 0; i < n; i++)
+            if (b[i][c] == 'Q') return false;
+
+        for (int i = r, j = c; i >= 0 && j >= 0; i--, j--)
+            if (b[i][j] == 'Q') return false;
+
+        for (int i = r, j = c; i >= 0 && j < n; i--, j++)
+            if (b[i][j] == 'Q') return false;
+
+        return true;
+    }
+
+    static void solveQueens(int r, int n, char[][] b) {
+        if (r == n) {
+            printBoard(b, n);
+            return;
+        }
+
+        for (int i = 0; i < n; i++) {
+            if (isSafeQueen(b, r, i, n)) {
+                b[r][i] = 'Q';
+                solveQueens(r + 1, n, b);
+                b[r][i] = '.';
+            }
+        }
+    }
+
+    // ===== GRID WAYS =====
+    static int gridWays(int m, int n, int i, int j) {
+        if (i == m - 1 && j == n - 1) return 1;
+        if (i >= m || j >= n) return 0;
+        return gridWays(m, n, i, j + 1) + gridWays(m, n, i + 1, j);
+    }
+
+    // ===== SUDOKU =====
+    static void printSudoku(int[][] s) {
+        for (int[] row : s) {
+            for (int val : row)
+                System.out.print(val + " ");
+            System.out.println();
+        }
+    }
+
+    static boolean isSafeSudoku(int[][] s, int r, int c, int d) {
+        for (int i = 0; i < 9; i++)
+            if (s[r][i] == d || s[i][c] == d) return false;
+
+        int sr = (r / 3) * 3;
+        int sc = (c / 3) * 3;
+
+        for (int i = sr; i < sr + 3; i++)
+            for (int j = sc; j < sc + 3; j++)
+                if (s[i][j] == d) return false;
+
+        return true;
+    }
+
+    static boolean solveSudoku(int[][] s, int r, int c) {
+        if (r == 9) {
+            printSudoku(s);
+            return true;
+        }
+
+        int nr = (c == 8) ? r + 1 : r;
+        int nc = (c + 1) % 9;
+
+        if (s[r][c] != 0) return solveSudoku(s, nr, nc);
+
+        for (int d = 1; d <= 9; d++) {
+            if (isSafeSudoku(s, r, c, d)) {
+                s[r][c] = d;
+                if (solveSudoku(s, nr, nc)) return true;
+                s[r][c] = 0;
+            }
+        }
+        return false;
+    }
+
+    // ===== STACK USING ARRAYLIST =====
+    static class StackArr {
+        ArrayList<Integer> list = new ArrayList<>();
+
+        void push(int x) { list.add(x); }
+
+        void pop() {
+            if (!list.isEmpty())
+                list.remove(list.size() - 1);
+        }
+
+        int top() { return list.get(list.size() - 1); }
+
+        boolean isEmpty() { return list.size() == 0; }
+    }
+
+    // ===== REVERSE STACK =====
+    static void pushBottom(Stack<Integer> s, int val) {
+        if (s.isEmpty()) {
+            s.push(val);
+            return;
+        }
+        int top = s.pop();
+        pushBottom(s, val);
+        s.push(top);
+    }
+
+    static void reverseStack(Stack<Integer> s) {
+        if (s.isEmpty()) return;
+        int top = s.pop();
+        reverseStack(s);
+        pushBottom(s, top);
+    }
+
+    // ===== CIRCULAR QUEUE =====
+    static class CircularQueue {
+        int[] arr;
+        int front, rear, size, cap;
+
+        CircularQueue(int c) {
+            cap = c;
+            arr = new int[c];
+            front = 0;
+            rear = -1;
+            size = 0;
+        }
+
+        void push(int x) {
+            if (size == cap) return;
+            rear = (rear + 1) % cap;
+            arr[rear] = x;
+            size++;
+        }
+
+        void pop() {
+            if (size == 0) return;
+            front = (front + 1) % cap;
+            size--;
+        }
+
+        int front() { return arr[front]; }
+
+        boolean empty() { return size == 0; }
+    }
+
+    // ===== QUEUE USING 2 STACKS =====
+    static class QueueStack {
+        Stack<Integer> s1 = new Stack<>();
+        Stack<Integer> s2 = new Stack<>();
+
+        void push(int x) {
+            while (!s1.isEmpty()) s2.push(s1.pop());
+            s1.push(x);
+            while (!s2.isEmpty()) s1.push(s2.pop());
+        }
+
+        void pop() { s1.pop(); }
+
+        int front() { return s1.peek(); }
+    }
+
+    // ===== FIRST NON REPEATING =====
+    static void firstNonRepeat(String str) {
+        Queue<Character> q = new LinkedList<>();
+        int[] freq = new int[26];
+
+        for (int i = 0; i < str.length(); i++) {
+            char ch = str.charAt(i);
+            q.add(ch);
+            freq[ch - 'a']++;
+
+            while (!q.isEmpty() && freq[q.peek() - 'a'] > 1)
+                q.poll();
+
+            if (q.isEmpty()) System.out.print("#");
+            else System.out.print(q.peek());
+        }
+        System.out.println();
+    }
+
+    // ===== GREEDY ACTIVITY =====
+    static int maxActivities(int[] start, int[] end) {
+        int count = 1;
+        int currEnd = end[0];
+
+        for (int i = 1; i < start.length; i++) {
+            if (start[i] >= currEnd) {
+                count++;
+                currEnd = end[i];
+            }
+        }
+        return count;
+    }
+
+    // ===== FRACTIONAL KNAPSACK =====
+    static class Pair {
+        double ratio;
+        int index;
+
+        Pair(double r, int i) {
+            ratio = r;
+            index = i;
+        }
+    }
+
+    static int knapsack(int[] val, int[] wt, int W) {
+        Pair[] arr = new Pair[val.length];
+
+        for (int i = 0; i < val.length; i++)
+            arr[i] = new Pair((double) val[i] / wt[i], i);
+
+        Arrays.sort(arr, (a, b) -> Double.compare(b.ratio, a.ratio));
+
+        int ans = 0;
+
+        for (Pair p : arr) {
+            int i = p.index;
+            if (wt[i] <= W) {
+                ans += val[i];
+                W -= wt[i];
+            } else {
+                ans += p.ratio * W;
+                break;
+            }
+        }
+        return ans;
+    }
+
+    // ===== MAIN =====
+    public static void main(String[] args) {
+
+        // N Queens
+        int n = 4;
+        char[][] board = new char[n][n];
+        for (char[] row : board) Arrays.fill(row, '.');
+        solveQueens(0, n, board);
+
+        // Grid Ways
+        System.out.println(gridWays(3, 3, 0, 0));
+
+        // Sudoku
+        int[][] sudoku = {
+                {5,3,0,0,7,0,0,0,0},
+                {6,0,0,1,9,5,0,0,0},
+                {0,9,8,0,0,0,0,6,0},
+                {8,0,0,0,6,0,0,0,3},
+                {4,0,0,8,0,3,0,0,1},
+                {7,0,0,0,2,0,0,0,6},
+                {0,6,0,0,0,0,2,8,0},
+                {0,0,0,4,1,9,0,0,5},
+                {0,0,0,0,8,0,0,7,9}
+        };
+        solveSudoku(sudoku, 0, 0);
+
+        // Stack reverse
+        Stack<Integer> s = new Stack<>();
+        s.push(2); s.push(3); s.push(5);
+        reverseStack(s);
+        while (!s.isEmpty()) System.out.print(s.pop());
+
+        // First non repeating
+        firstNonRepeat("aabccxb");
+
+        // Greedy
+        int[] st = {1,3,0,5,8,5};
+        int[] en = {2,4,6,7,9,9};
+        System.out.println(maxActivities(st, en));
+
+        // Knapsack
+        int[] val = {60,100,120};
+        int[] wt = {10,20,30};
+        System.out.println(knapsack(val, wt, 50));
+    }
+}
